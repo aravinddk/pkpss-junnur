@@ -123,7 +123,12 @@
             <span class="text-xl">📌</span>
             <h3 class="text-lg sm:text-xl font-bold text-coopGreen-900" data-i18n="nb_heading">ಸೂಚನಾ ಫಲಕ (Notice Board)</h3>
           </div>
-          <span id="noticeBoardUpdatedAt" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">notice_board</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="homeSyncStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...
+            </span>
+            <span id="noticeBoardUpdatedAt" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">notice_board</span>
+          </div>
         </div>
         <div id="noticeBoardList" class="divide-y divide-slate-100 text-sm text-slate-700">
           <div class="py-2.5" data-i18n="notice_text">
@@ -362,47 +367,86 @@
             </button>
           </div>
         </div>
-        <!-- Search & Filter Bar -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-          <div id="searchColWrapper" class="sm:col-span-3">
-            <input type="text" id="searchInput" oninput="debouncedRenderMembers()" placeholder="ಸದಸ್ಯರ ಹೆಸರು ಹುಡುಕಿ..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coopGreen-600" />
+        <!-- Search & Filter Bar (Secretary Only) -->
+        <div id="secretarySearchBar" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <div id="searchColWrapper" class="sm:col-span-2">
+            <input type="text" id="searchInput" oninput="debouncedRenderMembers()" placeholder="ಹೆಸರು, ಸದಸ್ಯತ್ವ ಸಂಖ್ಯೆ, ಗ್ರಾಮ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹುಡುಕಿ..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-coopGreen-600" />
           </div>
-          <div id="villageFilterWrapper" class="hidden">
+          <div id="villageFilterWrapper">
             <select id="villageFilter" onchange="renderMembers()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-coopGreen-600">
               <option value="ALL">ಎಲ್ಲಾ ಗ್ರಾಮಗಳು (All Villages)</option>
             </select>
           </div>
         </div>
       </div>
-      <!-- Secretary Quick Insights Strip -->
+
+      <!-- Public Members Overview Card (Shown to Public; Hidden when Secretary is logged in) -->
+      <div id="publicMembersOverview" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium" data-i18n="ov_total_members">ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು (Total Members)</div>
+            <div id="ovTotalMembers" class="text-2xl sm:text-3xl font-bold text-coopGreen-800 mt-1">0</div>
+            <div class="text-xs text-emerald-600 mt-1" data-i18n="ov_total_members_sub">ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium" data-i18n="ov_villages_count">ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ (Villages Covered)</div>
+            <div id="ovVillageCount" class="text-2xl sm:text-3xl font-bold text-coopGreen-800 mt-1">0</div>
+            <div id="ovVillageNames" class="text-xs text-slate-600 mt-1 truncate">-</div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium" data-i18n="ov_gender_split">ಮಹಿಳಾ / ಪುರುಷ ಸದಸ್ಯರು (Gender Overview)</div>
+            <div id="ovGenderSplit" class="text-lg sm:text-xl font-bold text-coopGreen-900 mt-1">-</div>
+            <div class="text-xs text-slate-500 mt-1" data-i18n="ov_gender_sub">ನೋಂದಾಯಿತ ಸದಸ್ಯರ ವರ್ಗೀಕರಣ</div>
+          </div>
+        </div>
+
+        <!-- Village-wise Member Breakdown -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-coopGreen-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-bold text-coopGreen-900 text-sm sm:text-base" data-i18n="ov_village_table_title">
+              ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ (Village-wise Members Overview)
+            </h3>
+            <span class="text-xs text-slate-500" data-i18n="ov_privacy_note">🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ)</span>
+          </div>
+          <div id="ovVillageBreakdown" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs sm:text-sm text-amber-900">
+          <div class="flex items-center gap-2">
+            <span>🔐</span>
+            <span data-i18n="ov_login_prompt">ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.</span>
+          </div>
+          <button onclick="openLoginModal()" class="bg-coopGreen-800 hover:bg-coopGreen-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition self-start sm:self-auto shrink-0">
+            <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Secretary Quick Insights Strip (Secretary Only) -->
       <div id="secretaryInsightsStrip" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <div class="text-xs text-slate-500 font-medium">ಗ್ರಾಮವಾರು ಸದಸ್ಯರು (Top Village)</div>
           <div id="insightTopVillage" class="text-sm sm:text-base font-bold text-coopGreen-900 mt-1">-</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500 font-medium">ಸರಾಸರಿ ಶೇರು ಮೊತ್ತ (Avg. Share Balance)</div>
-          <div id="insightAvgShare" class="text-sm sm:text-base font-bold text-coopGreen-900 mt-1">₹0.00</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <div class="text-xs text-slate-500 font-medium">ಮೊಬೈಲ್ / ಖಾತೆ ಪೂರ್ಣತೆ (Contact Coverage)</div>
+          <div class="text-xs text-slate-500 font-medium">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಪೂರ್ಣತೆ (Mobile Coverage)</div>
           <div id="insightContactCoverage" class="text-sm sm:text-base font-bold text-coopGreen-900 mt-1">0 / 0</div>
         </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">ಆಧಾರ್ / ಪ್ಯಾನ್ ಪೂರ್ಣತೆ (KYC Coverage)</div>
+          <div id="insightKycCoverage" class="text-sm sm:text-base font-bold text-coopGreen-900 mt-1">0 / 0</div>
+        </div>
       </div>
-      <!-- Members Table (Public: Sl. No. & Name only | Secretary: Full 12 columns + Actions) -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+
+      <!-- Members Table (Secretary Only) -->
+      <div id="membersTableWrapper" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
         <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
-          <thead id="membersTableHead">
-            <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
-              <th class="py-3.5 px-4 font-bold w-24">ಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.)</th>
-              <th class="py-3.5 px-4 font-bold">ಸದಸ್ಯರ ಹೆಸರು (Member Name)</th>
-              <th class="py-3.5 px-4 font-bold">ಗ್ರಾಮ (Village)</th>
-            </tr>
-          </thead>
+          <thead id="membersTableHead"></thead>
           <tbody id="membersTableBody" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
-      <!-- Empty State -->
+
+      <!-- Empty State (Secretary Only) -->
       <div id="emptyState" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-2">
         <div class="text-3xl">🔍</div>
         <p class="font-semibold text-slate-700" data-i18n="empty_title">ಯಾವುದೇ ಸದಸ್ಯರ ವಿವರ ಕಂಡುಬಂದಿಲ್ಲ</p>
@@ -460,10 +504,6 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Type *</label>
             <input type="text" id="fCustomerType" required value="Member" placeholder="Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Membership Number *</label>
-            <input type="text" id="fMembershipNumber" required placeholder="170105080100001" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Society Membership No. *</label>
@@ -531,20 +571,12 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Share Balance (₹)</label>
-            <input type="number" id="fShareBalance" min="0" step="0.01" value="0" placeholder="8500" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Admission Date (DD/MM/YYYY)</label>
-            <input type="date" id="fAdmissionDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
-          </div>
-          <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Aadhaar Card No.</label>
             <input type="text" id="fAadhaar" maxlength="14" placeholder="12-digit Aadhaar" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">DCCB SB Account No.</label>
-            <input type="text" id="fDccbSbAccountNo" placeholder="DCCB SB Account No." class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">PAN Card No.</label>
+            <input type="text" id="fPan" maxlength="10" placeholder="ABCDE1234F" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono uppercase" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -665,7 +697,6 @@
         {
           rowNumber: 2,
           customerType: "Member",
-          membershipNumber: "170105080100001",
           societyMembershipNo: "1",
           name: "Aramani Yamanavva",
           fatherSpouseName: "Bhimappa",
@@ -676,10 +707,8 @@
           gender: "Female",
           maritalStatus: "Married",
           casteCategory: "General",
-          shareBalance: 8500,
-          admissionDate: "25/10/2018",
           aadhaar: "",
-          dccbSbAccountNo: ""
+          pan: ""
         }
       ];
       const initialManagement = {
@@ -698,7 +727,7 @@
           { name: "ಶ್ರೀಮತಿ ಶಾರವ್ವ ಗೋ. ರಘನ್ನವರ", village: "Junnur", phone: "", photo: "" }
         ]
       };
-      const STORAGE_KEY = "pkpss_junnur_members_v3";
+      const STORAGE_KEY = "pkpss_junnur_members_v4";
       const MGMT_STORAGE_KEY = "pkpss_junnur_management_v2";
       const NOTICES_STORAGE_KEY = "pkpss_junnur_notices_v1";
       const SCRIPT_URL_KEY = "pkpss_junnur_script_url";
@@ -794,11 +823,11 @@
           if (tickerP) tickerP.textContent = firstMsg;
           if (updEl) updEl.textContent = `● notice_board (${validItems.length})`;
         } else {
-          listEl.innerHTML = "";
+          listEl.innerHTML = `<div class="py-2 text-xs text-slate-500">${currentLang === "kn" ? "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಹೊಸ ಸೂಚನೆಗಳಿಲ್ಲ." : "No active notices at the moment."}</div>`;
           if (tickerP) tickerP.textContent = "";
-          if (cardEl) cardEl.classList.add("hidden");
+          if (cardEl) cardEl.classList.remove("hidden");
           if (tickerWrap) tickerWrap.classList.add("hidden");
-          if (updEl) updEl.textContent = "notice_board";
+          if (updEl) updEl.textContent = "notice_board (0)";
         }
       }
       let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
@@ -895,8 +924,16 @@
           col_designation: "ಹುದ್ದೆ (Designation)",
           col_village: "ಗ್ರಾಮ (Village)",
           col_phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Phone)",
-          dir_title: "ಸದಸ್ಯರ ಪಟ್ಟಿ (Members List)",
-          dir_subtitle: "ಸದಸ್ಯರ ಕ್ರಮ ಸಂಖ್ಯೆ, ಹೆಸರು ಮತ್ತು ಗ್ರಾಮದ ಪಟ್ಟಿ (ಸಂಪೂರ್ಣ ವಿವರಗಳಿಗಾಗಿ ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಮಾಡಿ)",
+          dir_title: "ಸದಸ್ಯರ ಅವಲೋಕನ (Members Overview)",
+          dir_subtitle: "ಸಂಘದ ನೋಂದಾಯಿತ ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ಅಂಕಿಅಂಶಗಳು (ಸದಸ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ವಿವರಗಳಿಗಾಗಿ ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಮಾಡಿ)",
+          ov_total_members: "ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು (Total Members)",
+          ov_total_members_sub: "ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ",
+          ov_villages_count: "ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ (Villages Covered)",
+          ov_gender_split: "ಮಹಿಳಾ / ಪುರುಷ ಸದಸ್ಯರು (Gender Overview)",
+          ov_gender_sub: "ನೋಂದಾಯಿತ ಸದಸ್ಯರ ವರ್ಗೀಕರಣ",
+          ov_village_table_title: "ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ (Village-wise Members Overview)",
+          ov_privacy_note: "🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ)",
+          ov_login_prompt: "ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.",
           btn_sec_login: "ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್",
           btn_export: "CSV ಡೌನ್‌ಲೋಡ್",
           btn_add_member: "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
@@ -951,8 +988,16 @@
           col_designation: "Designation",
           col_village: "Village",
           col_phone: "Phone Number",
-          dir_title: "Society Members List",
-          dir_subtitle: "Serial number, member name, and village (Secretary login required to check full details)",
+          dir_title: "Members Overview",
+          dir_subtitle: "Summary statistics of registered society members (Secretary login required to view member records)",
+          ov_total_members: "Total Registered Members",
+          ov_total_members_sub: "Total active society members",
+          ov_villages_count: "Villages Covered",
+          ov_gender_split: "Female / Male Members",
+          ov_gender_sub: "Registered member breakdown",
+          ov_village_table_title: "Village-wise Members Overview",
+          ov_privacy_note: "🔒 Privacy Protected (Member details visible to Secretary only)",
+          ov_login_prompt: "Secretary login is required to view the individual member directory and full records.",
           btn_sec_login: "Secretary Login",
           btn_export: "Download CSV",
           btn_add_member: "Add New Member",
@@ -1010,12 +1055,15 @@
         });
       }
       function updateSyncBadge(text, isConnected) {
-        const badge = document.getElementById("syncStatusBadge");
-        if (!badge) return;
-        badge.textContent = text;
-        badge.className = isConnected
+        const cls = isConnected
           ? "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium"
           : "text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
+        ["syncStatusBadge", "homeSyncStatusBadge"].forEach(id => {
+          const badge = document.getElementById(id);
+          if (!badge) return;
+          badge.textContent = text;
+          badge.className = cls;
+        });
       }
       function formatINR(amount) {
         const num = Number(amount) || 0;
@@ -1024,15 +1072,33 @@
       function updateStats() {
         const list = Array.isArray(members) ? members : [];
         const totalMembers = list.length;
-        const totalShareBalance = list.reduce((sum, m) => sum + (Number(m.shareBalance) || 0), 0);
-        const avgShareBalance = totalMembers > 0 ? (totalShareBalance / totalMembers) : 0;
         const villageSet = [];
+        const counts = {};
+        let withPhone = 0;
+        let withKyc = 0;
+        let femaleCount = 0;
+        let maleCount = 0;
+
         list.forEach(m => {
           const v = (m.village || "").trim();
           if (v && !villageSet.includes(v)) {
             villageSet.push(v);
           }
+          const vKey = v || "Unspecified";
+          counts[vKey] = (counts[vKey] || 0) + 1;
+
+          const ph = String(m.phone || "").trim();
+          if (ph && ph !== "0") withPhone++;
+
+          const aad = String(m.aadhaar || "").trim();
+          const pan = String(m.pan || "").trim();
+          if (aad || pan) withKyc++;
+
+          const g = String(m.gender || "").trim().toLowerCase();
+          if (g === "female" || g === "f") femaleCount++;
+          else if (g === "male" || g === "m") maleCount++;
         });
+
         const badge = document.getElementById("navMemberBadge");
         const hm = document.getElementById("homeTotalMembers");
         const hvc = document.getElementById("homeVillageCount");
@@ -1041,27 +1107,45 @@
         if (hm) hm.textContent = totalMembers.toLocaleString("en-IN");
         if (hvc) hvc.textContent = villageSet.length.toLocaleString("en-IN");
         if (hvn) hvn.textContent = villageSet.length > 0 ? villageSet.join(", ") : "-";
-        const topVilEl = document.getElementById("insightTopVillage");
-        const avgShEl = document.getElementById("insightAvgShare");
-        const covEl = document.getElementById("insightContactCoverage");
-        if (topVilEl || avgShEl || covEl) {
-          const counts = {};
-          let withPhone = 0;
-          list.forEach(m => {
-            const v = (m.village || "").trim() || "Unspecified";
-            counts[v] = (counts[v] || 0) + 1;
-            const ph = String(m.phone || "").trim();
-            if (ph && ph !== "0") withPhone++;
-          });
-          let topVil = "-";
-          let maxCnt = 0;
-          Object.keys(counts).forEach(k => {
-            if (counts[k] > maxCnt) { maxCnt = counts[k]; topVil = k; }
-          });
-          if (topVilEl) topVilEl.textContent = totalMembers > 0 ? `${topVil} (${maxCnt.toLocaleString("en-IN")})` : "-";
-          if (avgShEl) avgShEl.textContent = formatINR(avgShareBalance);
-          if (covEl) covEl.textContent = `${withPhone.toLocaleString("en-IN")} / ${totalMembers.toLocaleString("en-IN")}`;
+
+        // Public Members Overview Cards
+        const ovTotal = document.getElementById("ovTotalMembers");
+        const ovVilCnt = document.getElementById("ovVillageCount");
+        const ovVilNames = document.getElementById("ovVillageNames");
+        const ovGender = document.getElementById("ovGenderSplit");
+        const ovBreakdown = document.getElementById("ovVillageBreakdown");
+        if (ovTotal) ovTotal.textContent = totalMembers.toLocaleString("en-IN");
+        if (ovVilCnt) ovVilCnt.textContent = villageSet.length.toLocaleString("en-IN");
+        if (ovVilNames) ovVilNames.textContent = villageSet.length > 0 ? villageSet.join(", ") : "-";
+        if (ovGender) {
+          ovGender.textContent = totalMembers > 0
+            ? `${femaleCount.toLocaleString("en-IN")} F / ${maleCount.toLocaleString("en-IN")} M`
+            : "-";
         }
+        if (ovBreakdown) {
+          const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          ovBreakdown.innerHTML = entries.length > 0
+            ? entries.map(([vName, cnt]) => `
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-lg px-4 py-3">
+                  <span class="font-semibold text-slate-800">📍 ${vName}</span>
+                  <span class="bg-coopGreen-100 text-coopGreen-900 font-bold text-xs px-2.5 py-1 rounded-full">${cnt.toLocaleString("en-IN")} ${currentLang === "kn" ? "ಸದಸ್ಯರು" : "Members"}</span>
+                </div>
+              `).join("")
+            : `<div class="text-xs text-slate-500 col-span-full">${currentLang === "kn" ? "ಯಾವುದೇ ಡೇಟಾ ಲಭ್ಯವಿಲ್ಲ." : "No member overview data available."}</div>`;
+        }
+
+        // Secretary Insights
+        const topVilEl = document.getElementById("insightTopVillage");
+        const covEl = document.getElementById("insightContactCoverage");
+        const kycEl = document.getElementById("insightKycCoverage");
+        let topVil = "-";
+        let maxCnt = 0;
+        Object.keys(counts).forEach(k => {
+          if (counts[k] > maxCnt) { maxCnt = counts[k]; topVil = k; }
+        });
+        if (topVilEl) topVilEl.textContent = totalMembers > 0 ? `${topVil} (${maxCnt.toLocaleString("en-IN")})` : "-";
+        if (covEl) covEl.textContent = `${withPhone.toLocaleString("en-IN")} / ${totalMembers.toLocaleString("en-IN")}`;
+        if (kycEl) kycEl.textContent = `${withKyc.toLocaleString("en-IN")} / ${totalMembers.toLocaleString("en-IN")}`;
       }
       function updateVillageFilterOptions() {
         const select = document.getElementById("villageFilter");
@@ -1079,101 +1163,84 @@
         updateVillageFilterOptions();
         const searchEl = document.getElementById("searchInput");
         const villageEl = document.getElementById("villageFilter");
+        const tableWrap = document.getElementById("membersTableWrapper");
         const thead = document.getElementById("membersTableHead");
         const tbody = document.getElementById("membersTableBody");
         const emptyState = document.getElementById("emptyState");
         if (!thead || !tbody) return;
+
+        if (!isSecretaryLoggedIn) {
+          thead.innerHTML = "";
+          tbody.innerHTML = "";
+          if (tableWrap) tableWrap.classList.add("hidden");
+          if (emptyState) emptyState.classList.add("hidden");
+          return;
+        }
+
         const query = (searchEl ? searchEl.value : "").toLowerCase().trim();
         const villageFilter = villageEl ? villageEl.value : "ALL";
         const filtered = (members || []).map((m, idx) => ({ ...m, originalIndex: idx })).filter(m => {
           const matchesVillage = villageFilter === "ALL" || (m.village || "").trim() === villageFilter;
-          if (!isSecretaryLoggedIn) {
-            const matchesPublicQuery =
-              (m.name || "").toLowerCase().includes(query) ||
-              (m.village || "").toLowerCase().includes(query);
-            return matchesPublicQuery && matchesVillage;
-          }
           const matchesQuery =
             (m.name || "").toLowerCase().includes(query) ||
-            String(m.membershipNumber || "").toLowerCase().includes(query) ||
             String(m.societyMembershipNo || "").toLowerCase().includes(query) ||
             (m.fatherSpouseName || "").toLowerCase().includes(query) ||
             (m.village || "").toLowerCase().includes(query) ||
             String(m.phone || "").includes(query) ||
-            String(m.dccbSbAccountNo || "").toLowerCase().includes(query);
+            String(m.aadhaar || "").toLowerCase().includes(query) ||
+            String(m.pan || "").toLowerCase().includes(query);
           return matchesQuery && matchesVillage;
         });
-        if (isSecretaryLoggedIn) {
-          thead.innerHTML = `
-            <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
-              <th class="py-3.5 px-3 font-bold">Customer Type</th>
-              <th class="py-3.5 px-3 font-bold">Membership Number</th>
-              <th class="py-3.5 px-3 font-bold text-center">Society Membership No.</th>
-              <th class="py-3.5 px-3 font-bold">Member Name</th>
-              <th class="py-3.5 px-3 font-bold">Father / Spouse Name</th>
-              <th class="py-3.5 px-3 font-bold">Village</th>
-              <th class="py-3.5 px-3 font-bold">Mobile No.</th>
-              <th class="py-3.5 px-3 font-bold">Date of Birth</th>
-              <th class="py-3.5 px-3 font-bold text-center">Age</th>
-              <th class="py-3.5 px-3 font-bold">Gender</th>
-              <th class="py-3.5 px-3 font-bold">Marital Status</th>
-              <th class="py-3.5 px-3 font-bold">Caste Category</th>
-              <th class="py-3.5 px-3 font-bold text-right">Share Balance</th>
-              <th class="py-3.5 px-3 font-bold">Admission Date</th>
-              <th class="py-3.5 px-3 font-bold">Aadhaar Card No.</th>
-              <th class="py-3.5 px-3 font-bold">DCCB SB Account No.</th>
-              <th class="py-3.5 px-3 font-bold text-right">ಕ್ರಿಯೆ</th>
-            </tr>
-          `;
-        } else {
-          thead.innerHTML = `
-            <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
-              <th class="py-3.5 px-4 font-bold w-28">${currentLang === "kn" ? "ಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.)" : "Sl. No."}</th>
-              <th class="py-3.5 px-4 font-bold">${currentLang === "kn" ? "ಸದಸ್ಯರ ಹೆಸರು (Member Name)" : "Member Name"}</th>
-              <th class="py-3.5 px-4 font-bold">${currentLang === "kn" ? "ಗ್ರಾಮ (Village)" : "Village"}</th>
-            </tr>
-          `;
-        }
+
+        thead.innerHTML = `
+          <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
+            <th class="py-3.5 px-3 font-bold">Customer Type</th>
+            <th class="py-3.5 px-3 font-bold text-center">Society Membership No.</th>
+            <th class="py-3.5 px-3 font-bold">Member Name</th>
+            <th class="py-3.5 px-3 font-bold">Father / Spouse Name</th>
+            <th class="py-3.5 px-3 font-bold">Village</th>
+            <th class="py-3.5 px-3 font-bold">Mobile No.</th>
+            <th class="py-3.5 px-3 font-bold">Date of Birth</th>
+            <th class="py-3.5 px-3 font-bold text-center">Age</th>
+            <th class="py-3.5 px-3 font-bold">Gender</th>
+            <th class="py-3.5 px-3 font-bold">Marital Status</th>
+            <th class="py-3.5 px-3 font-bold">Caste Category</th>
+            <th class="py-3.5 px-3 font-bold">Aadhaar Card No.</th>
+            <th class="py-3.5 px-3 font-bold">PAN Card No.</th>
+            <th class="py-3.5 px-3 font-bold text-right">ಕ್ರಿಯೆ</th>
+          </tr>
+        `;
+
         if (filtered.length === 0) {
           tbody.innerHTML = "";
+          if (tableWrap) tableWrap.classList.add("hidden");
           if (emptyState) emptyState.classList.remove("hidden");
           return;
         }
         if (emptyState) emptyState.classList.add("hidden");
-        if (isSecretaryLoggedIn) {
-          tbody.innerHTML = filtered.map((m) => `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 text-slate-700">${m.customerType || "Member"}</td>
-              <td class="py-3 px-3 font-mono text-xs text-coopGreen-900 font-semibold">${m.membershipNumber || "-"}</td>
-              <td class="py-3 px-3 text-center font-semibold text-slate-800">${m.societyMembershipNo || "-"}</td>
-              <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.dob || "-"}</td>
-              <td class="py-3 px-3 text-center text-slate-700">${m.age !== undefined && m.age !== null && m.age !== "" ? m.age : "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.gender || "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.maritalStatus || "-"}</td>
-              <td class="py-3 px-3 text-slate-700">${m.casteCategory || "-"}</td>
-              <td class="py-3 px-3 text-right font-semibold text-slate-900">${formatINR(m.shareBalance)}</td>
-              <td class="py-3 px-3 text-slate-700">${m.admissionDate || "-"}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.aadhaar || "-"}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccbSbAccountNo || "-"}</td>
-              <td class="py-3 px-3 text-right space-x-2">
-                <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">ತಿದ್ದುಪಡಿ</button>
-                <button onclick="deleteMember(${m.originalIndex})" class="text-red-600 hover:underline text-xs font-medium">ಅಳಿಸಿ</button>
-              </td>
-            </tr>
-          `).join("");
-        } else {
-          tbody.innerHTML = filtered.map((m, displayIdx) => `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3.5 px-4 font-semibold text-slate-600">${m.societyMembershipNo || (displayIdx + 1)}</td>
-              <td class="py-3.5 px-4 font-semibold text-slate-900">${m.name || "-"}</td>
-              <td class="py-3.5 px-4 text-slate-700">${m.village || "-"}</td>
-            </tr>
-          `).join("");
-        }
+        if (tableWrap) tableWrap.classList.remove("hidden");
+
+        tbody.innerHTML = filtered.map((m) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 text-slate-700">${m.customerType || "Member"}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-800">${m.societyMembershipNo || "-"}</td>
+            <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.dob || "-"}</td>
+            <td class="py-3 px-3 text-center text-slate-700">${m.age !== undefined && m.age !== null && m.age !== "" ? m.age : "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.gender || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.maritalStatus || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.casteCategory || "-"}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.aadhaar || "-"}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700 uppercase">${m.pan || "-"}</td>
+            <td class="py-3 px-3 text-right space-x-2">
+              <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">ತಿದ್ದುಪಡಿ</button>
+              <button onclick="deleteMember(${m.originalIndex})" class="text-red-600 hover:underline text-xs font-medium">ಅಳಿಸಿ</button>
+            </td>
+          </tr>
+        `).join("");
       }
       function renderManagement() {
         const mgmt = managementData || initialManagement;
@@ -1287,8 +1354,9 @@
         const btnExport = document.getElementById("btnExportCsv");
         const btnAdd = document.getElementById("btnAddMember");
         const btnEditMgmt = document.getElementById("btnEditManagement");
-        const searchCol = document.getElementById("searchColWrapper");
-        const villageWrap = document.getElementById("villageFilterWrapper");
+        const secSearchBar = document.getElementById("secretarySearchBar");
+        const pubOverview = document.getElementById("publicMembersOverview");
+        const tableWrap = document.getElementById("membersTableWrapper");
         const searchInput = document.getElementById("searchInput");
         const dirHeading = document.getElementById("dirHeading");
         const dirSubheading = document.getElementById("dirSubheading");
@@ -1303,8 +1371,9 @@
           if (insStrip) insStrip.classList.remove("hidden");
           if (btnAdd) btnAdd.classList.remove("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.remove("hidden");
-          if (searchCol) searchCol.className = "sm:col-span-2";
-          if (villageWrap) villageWrap.classList.remove("hidden");
+          if (secSearchBar) secSearchBar.classList.remove("hidden");
+          if (pubOverview) pubOverview.classList.add("hidden");
+          if (tableWrap) tableWrap.classList.remove("hidden");
           if (dirHeading) {
             dirHeading.textContent = currentLang === "kn"
               ? "ಸದಸ್ಯರ ಸಂಪೂರ್ಣ ವಿವರಗಳು (Secretary View)"
@@ -1312,13 +1381,13 @@
           }
           if (dirSubheading) {
             dirSubheading.textContent = currentLang === "kn"
-              ? "ಸದಸ್ಯತ್ವ ಸಂಖ್ಯೆ, ಪೋಷಕರ ಹೆಸರು, ಗ್ರಾಮ, ಮೊಬೈಲ್, ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಶೇರು ಬಾಕಿ, ಪ್ರವೇಶ ದಿನಾಂಕ ಮತ್ತು DCCB ಖಾತೆ ವಿವರಗಳು"
-              : "Membership No., Father/Spouse, Village, Mobile, DOB, Share Balance, Admission Date, Aadhaar, and DCCB SB Account";
+              ? "ಸಂಘದ ಸದಸ್ಯತ್ವ ಸಂಖ್ಯೆ, ಹೆಸರು, ಪೋಷಕರ ಹೆಸರು, ಗ್ರಾಮ, ಮೊಬೈಲ್, ಹುಟ್ಟಿದ ದಿನಾಂಕ, ಆಧಾರ್ ಮತ್ತು ಪ್ಯಾನ್ ವಿವರಗಳು"
+              : "Society Membership No., Name, Father/Spouse, Village, Mobile, DOB, Age, Gender, Marital Status, Caste, Aadhaar & PAN";
           }
           if (searchInput) {
             searchInput.placeholder = currentLang === "kn"
-              ? "ಹೆಸರು, ಸದಸ್ಯತ್ವ ಸಂಖ್ಯೆ, ಗ್ರಾಮ ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹುಡುಕಿ..."
-              : "Search by Name, Membership No., Village, or Mobile...";
+              ? "ಹೆಸರು, ಸದಸ್ಯತ್ವ ಸಂಖ್ಯೆ, ಗ್ರಾಮ, ಮೊಬೈಲ್, ಆಧಾರ್ ಅಥವಾ ಪ್ಯಾನ್ ಹುಡುಕಿ..."
+              : "Search by Name, Society No., Village, Mobile, Aadhaar, or PAN...";
           }
         } else {
           if (banner) banner.classList.add("hidden");
@@ -1331,15 +1400,11 @@
           if (insStrip) insStrip.classList.add("hidden");
           if (btnAdd) btnAdd.classList.add("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.add("hidden");
-          if (searchCol) searchCol.className = "sm:col-span-2";
-          if (villageWrap) villageWrap.classList.remove("hidden");
+          if (secSearchBar) secSearchBar.classList.add("hidden");
+          if (pubOverview) pubOverview.classList.remove("hidden");
+          if (tableWrap) tableWrap.classList.add("hidden");
           if (dirHeading) dirHeading.textContent = translations[currentLang].dir_title;
           if (dirSubheading) dirSubheading.textContent = translations[currentLang].dir_subtitle;
-          if (searchInput) {
-            searchInput.placeholder = currentLang === "kn"
-              ? "ಸದಸ್ಯರ ಹೆಸರು ಅಥವಾ ಗ್ರಾಮ ಹುಡುಕಿ..."
-              : "Search by member name or village...";
-          }
         }
         renderMembers();
         renderManagement();
@@ -1487,7 +1552,7 @@
           if (result && result.status === "success") {
             if (Array.isArray(result.data)) {
               const mgmtPositions = new Set(["ಅಧ್ಯಕ್ಷರು", "ಉಪಾಧ್ಯಕ್ಷರು", "ಸದಸ್ಯರು", "president", "vice president", "director"]);
-              members = result.data.filter(m => !mgmtPositions.has(String(m.membershipNumber || "").trim().toLowerCase()));
+              members = result.data.filter(m => !mgmtPositions.has(String(m.societyMembershipNo || "").trim().toLowerCase()));
               safeSetStorage(STORAGE_KEY, JSON.stringify(members));
               renderMembers();
             }
@@ -1709,13 +1774,10 @@
         document.getElementById("fCustomerType").value = "Member";
         const nextSocNo = members.length + 1;
         document.getElementById("fSocietyMembershipNo").value = String(nextSocNo);
-        document.getElementById("fMembershipNumber").value = "17010508010" + String(nextSocNo).padStart(4, "0");
         document.getElementById("fVillage").value = "Junnur";
         document.getElementById("fGender").value = "Male";
         document.getElementById("fMaritalStatus").value = "Married";
         document.getElementById("fCasteCategory").value = "General";
-        document.getElementById("fShareBalance").value = "0";
-        document.getElementById("fAdmissionDate").value = getTodayISO();
         document.getElementById("memberModal").classList.remove("hidden");
       }
       function openEditModal(index) {
@@ -1726,7 +1788,6 @@
         document.getElementById("editIndex").value = index;
         document.getElementById("editRowNumber").value = m.rowNumber || "";
         document.getElementById("fCustomerType").value = m.customerType || "Member";
-        document.getElementById("fMembershipNumber").value = m.membershipNumber || "";
         document.getElementById("fSocietyMembershipNo").value = m.societyMembershipNo || "";
         document.getElementById("fName").value = m.name || "";
         document.getElementById("fFatherSpouse").value = m.fatherSpouseName || "";
@@ -1745,10 +1806,8 @@
         document.getElementById("fGender").value = m.gender || "";
         document.getElementById("fMaritalStatus").value = m.maritalStatus || "";
         document.getElementById("fCasteCategory").value = m.casteCategory || "";
-        document.getElementById("fShareBalance").value = m.shareBalance !== undefined && m.shareBalance !== null ? m.shareBalance : 0;
-        document.getElementById("fAdmissionDate").value = ddmmyyyyToISO(m.admissionDate);
         document.getElementById("fAadhaar").value = m.aadhaar || "";
-        document.getElementById("fDccbSbAccountNo").value = m.dccbSbAccountNo || "";
+        document.getElementById("fPan").value = m.pan || "";
         document.getElementById("memberModal").classList.remove("hidden");
       }
       function closeModal() {
@@ -1764,7 +1823,6 @@
         const record = {
           rowNumber: rowNumber || undefined,
           customerType: document.getElementById("fCustomerType").value.trim() || "Member",
-          membershipNumber: document.getElementById("fMembershipNumber").value.trim(),
           societyMembershipNo: document.getElementById("fSocietyMembershipNo").value.trim(),
           name: document.getElementById("fName").value.trim(),
           fatherSpouseName: document.getElementById("fFatherSpouse").value.trim(),
@@ -1775,10 +1833,8 @@
           gender: document.getElementById("fGender").value.trim(),
           maritalStatus: document.getElementById("fMaritalStatus").value.trim(),
           casteCategory: document.getElementById("fCasteCategory").value.trim(),
-          shareBalance: Number(document.getElementById("fShareBalance").value) || 0,
-          admissionDate: isoToDDMMYYYY(document.getElementById("fAdmissionDate").value),
           aadhaar: document.getElementById("fAadhaar").value.trim(),
-          dccbSbAccountNo: document.getElementById("fDccbSbAccountNo").value.trim()
+          pan: document.getElementById("fPan").value.trim().toUpperCase()
         };
         if (saveBtn) {
           saveBtn.disabled = true;
@@ -1786,10 +1842,10 @@
         }
         if (editIndex >= 0) {
           members[editIndex] = record;
-          appendSessionChange("Edited member: " + (record.name || "") + " (" + (record.membershipNumber || "") + ")");
+          appendSessionChange("Edited member: " + (record.name || "") + " (No. " + (record.societyMembershipNo || "") + ")");
         } else {
           members.push(record);
-          appendSessionChange("Added member: " + (record.name || "") + " (" + (record.membershipNumber || "") + ")");
+          appendSessionChange("Added member: " + (record.name || "") + " (No. " + (record.societyMembershipNo || "") + ")");
         }
         safeSetStorage(STORAGE_KEY, JSON.stringify(members));
         closeModal();
@@ -1831,7 +1887,7 @@
           ? `"${target.name}" ಅವರ ವಿವರವನ್ನು ಅಳಿಸಲು ಖಚಿತವೇ?`
           : `Are you sure you want to delete "${target.name}"?`;
         if (!confirm(msg)) return;
-        appendSessionChange("Deleted member: " + (target.name || "") + " (" + (target.membershipNumber || "") + ")");
+        appendSessionChange("Deleted member: " + (target.name || "") + " (No. " + (target.societyMembershipNo || "") + ")");
         members.splice(index, 1);
         safeSetStorage(STORAGE_KEY, JSON.stringify(members));
         renderMembers();
@@ -1886,10 +1942,10 @@
           "const MANAGEMENT_SHEET_NAME = 'Management';",
           "",
           "const MEMBER_HEADERS = [",
-          "  'Customer Type', 'Membership Number', 'Society Membership No.', 'Member Name',",
+          "  'Customer Type', 'Society Membership No.', 'Member Name',",
           "  'Father / Spouse Name', 'Village', 'Mobile No.', 'Date of Birth', 'Age',",
-          "  'Gender', 'Marital Status', 'Caste Category', 'Share Balance',",
-          "  'Admission Date', 'Aadhaar Card No.', 'DCCB SB Account No.'",
+          "  'Gender', 'Marital Status', 'Caste Category',",
+          "  'Aadhaar Card No.', 'PAN Card No.'",
           "];",
           "",
           "function openSheetById(id, fallbackToActive) {",
@@ -1974,30 +2030,25 @@
           "  if (data.length > 1) {",
           "    for (let i = 1; i < data.length; i++) {",
           "      const row = data[i];",
-          "      if (!row[1] && !row[2] && !row[3]) continue;",
+          "      if (!row[1] && !row[2]) continue;",
           "      const col1Lower = String(formatCellValue(row[1]) || '').trim().toLowerCase();",
           "      if (col1Lower === 'ಅಧ್ಯಕ್ಷರು' || col1Lower === 'ಉಪಾಧ್ಯಕ್ಷರು' || col1Lower === 'ಸದಸ್ಯರು' || col1Lower === 'president' || col1Lower === 'vice president') continue;",
-          "      const shareRaw = String(formatCellValue(row[12])).replace(/[₹,\s]/g, '');",
-          "      const shareNum = Number(shareRaw);",
-          "      const ageRaw = String(formatCellValue(row[8])).trim();",
+          "      const ageRaw = String(formatCellValue(row[7])).trim();",
           "      members.push({",
           "        rowNumber: i + 1,",
           "        customerType: String(formatCellValue(row[0]) || 'Member').trim(),",
-          "        membershipNumber: String(formatCellValue(row[1]) || '').trim(),",
-          "        societyMembershipNo: String(formatCellValue(row[2]) || '').trim(),",
-          "        name: String(formatCellValue(row[3]) || '').trim(),",
-          "        fatherSpouseName: String(formatCellValue(row[4]) || '').trim(),",
-          "        village: String(formatCellValue(row[5]) || '').trim(),",
-          "        phone: String(formatCellValue(row[6]) || '').trim(),",
-          "        dob: String(formatCellValue(row[7]) || '').trim(),",
+          "        societyMembershipNo: String(formatCellValue(row[1]) || '').trim(),",
+          "        name: String(formatCellValue(row[2]) || '').trim(),",
+          "        fatherSpouseName: String(formatCellValue(row[3]) || '').trim(),",
+          "        village: String(formatCellValue(row[4]) || '').trim(),",
+          "        phone: String(formatCellValue(row[5]) || '').trim(),",
+          "        dob: String(formatCellValue(row[6]) || '').trim(),",
           "        age: ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : '',",
-          "        gender: String(formatCellValue(row[9]) || '').trim(),",
-          "        maritalStatus: String(formatCellValue(row[10]) || '').trim(),",
-          "        casteCategory: String(formatCellValue(row[11]) || '').trim(),",
-          "        shareBalance: !isNaN(shareNum) ? shareNum : 0,",
-          "        admissionDate: String(formatCellValue(row[13]) || '').trim(),",
-          "        aadhaar: String(formatCellValue(row[14]) || '').trim(),",
-          "        dccbSbAccountNo: String(formatCellValue(row[15]) || '').trim()",
+          "        gender: String(formatCellValue(row[8]) || '').trim(),",
+          "        maritalStatus: String(formatCellValue(row[9]) || '').trim(),",
+          "        casteCategory: String(formatCellValue(row[10]) || '').trim(),",
+          "        aadhaar: String(formatCellValue(row[11]) || '').trim(),",
+          "        pan: String(formatCellValue(row[12]) || '').trim()",
           "      });",
           "    }",
           "  }",
@@ -2036,17 +2087,15 @@
           "    }",
           "    const sheet = getMembersSheet();",
           "    const m = payload.member || {};",
-          "    const shareClean = Number(String(m.shareBalance || 0).replace(/[₹,\s]/g, '')) || 0;",
           "    const ageClean = m.age !== '' && m.age !== null && m.age !== undefined ? Number(m.age) : '';",
           "    const rowValues = [",
-          "      m.customerType || 'Member', m.membershipNumber || '', m.societyMembershipNo || '',",
+          "      m.customerType || 'Member', m.societyMembershipNo || '',",
           "      m.name || '', m.fatherSpouseName || '', m.village || '', m.phone || '',",
           "      m.dob || '', ageClean, m.gender || '', m.maritalStatus || '',",
-          "      m.casteCategory || '', shareClean, m.admissionDate || '',",
-          "      m.aadhaar || '', m.dccbSbAccountNo || ''",
+          "      m.casteCategory || '', m.aadhaar || '', m.pan || ''",
           "    ];",
           "    if (payload.action === 'add') sheet.appendRow(rowValues);",
-          "    else if (payload.action === 'edit' && payload.rowNumber) sheet.getRange(payload.rowNumber, 1, 1, 16).setValues([rowValues]);",
+          "    else if (payload.action === 'edit' && payload.rowNumber) sheet.getRange(payload.rowNumber, 1, 1, 13).setValues([rowValues]);",
           "    else if (payload.action === 'delete' && payload.rowNumber) sheet.deleteRow(payload.rowNumber);",
           "    return JSON.stringify({ status: 'success' });",
           "  } catch (err) {",
@@ -2104,16 +2153,16 @@
       function exportMembersCSV() {
         if (!isSecretaryLoggedIn) return;
         const headers = [
-          "Customer Type", "Membership Number", "Society Membership No.", "Member Name",
+          "Customer Type", "Society Membership No.", "Member Name",
           "Father / Spouse Name", "Village", "Mobile No.", "Date of Birth", "Age",
-          "Gender", "Marital Status", "Caste Category", "Share Balance",
-          "Admission Date", "Aadhaar Card No.", "DCCB SB Account No."
+          "Gender", "Marital Status", "Caste Category",
+          "Aadhaar Card No.", "PAN Card No."
         ];
         const rows = (members || []).map(m => [
-          m.customerType || "Member", m.membershipNumber, m.societyMembershipNo, m.name,
+          m.customerType || "Member", m.societyMembershipNo, m.name,
           m.fatherSpouseName, m.village, m.phone, m.dob, m.age,
-          m.gender, m.maritalStatus, m.casteCategory, m.shareBalance,
-          m.admissionDate, m.aadhaar, m.dccbSbAccountNo
+          m.gender, m.maritalStatus, m.casteCategory,
+          m.aadhaar, m.pan
         ]);
         const csvRows = [headers, ...rows].map(e => e.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
         const csvContent = "\ufeff" + csvRows.join("\n");
